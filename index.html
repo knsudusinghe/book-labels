@@ -120,6 +120,32 @@
       border-color: var(--accent);
     }
 
+    .pic-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .pic-search-bar input {
+      flex: 1;
+      min-width: 180px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--sinhala-font);
+      outline: none;
+    }
+
+    .pic-search-bar input:focus {
+      border-color: var(--accent);
+    }
+
     .toolbar-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -535,6 +561,14 @@
       <div class="chip-row" id="picCatChips">
         <span class="chip-label">Categories:</span>
       </div>
+      <div class="pic-search-bar">
+        <input type="text" id="picSearchInput" placeholder="Search pictures (e.g. kids playing, ball, සෙල්ලම්)..." oninput="renderPicMatches()" />
+        <button type="button" class="primary" onclick="addMatchedPicToSheet()">+ Add Matched</button>
+        <button type="button" onclick="loadPicCategory('kidsPlaying')">Kids Playing</button>
+      </div>
+      <div class="chip-row" id="picMatchChips" style="display:none;">
+        <span class="chip-label">Matches:</span>
+      </div>
     </div>
 
     <div class="toolbar-grid">
@@ -629,12 +663,12 @@
   <div class="sheet" id="labelSheet"></div>
 
   <script>
-    const STORAGE_KEY = 'krish_mart_book_pencil_chips_v7_pics';
+    const STORAGE_KEY = 'krish_mart_book_pencil_chips_v8_kids_playing';
     const sheet = document.getElementById('labelSheet');
     let currentMode = 'book';
     let currentLang = 'en';
     let currentFontSize = 16;
-    let currentPicCat = 'flowers';
+    let currentPicCat = 'kidsPlaying';
     let replacePicIndex = null;
 
     let cachedState = {
@@ -661,6 +695,17 @@
     ];
 
     const PIC_CATEGORIES = {
+      kidsPlaying: {
+        label: 'ළමයි සෙල්ලම් (Kids Playing)',
+        items: [
+          { title: 'පන්දු සෙල්ලම', sub: 'Kids Playing Ball', emoji: '⚽', bg: '#dcfce7' },
+          { title: 'පාපන්දු තරඟය', sub: 'Football Kids', emoji: '🥅', bg: '#e0f2fe' },
+          { title: 'පැද්දීම', sub: 'Playground Swing', emoji: '🛝', bg: '#fef3c7' },
+          { title: 'සෙල්ලම් බඩු', sub: 'Playing with Toys', emoji: '🧸', bg: '#fce7f3' },
+          { title: 'ක්‍රීඩා පිටිය', sub: 'Running & Playing', emoji: '🏃', bg: '#ede9fe' },
+          { title: 'පාපැදි සවාරිය', sub: 'Kids Cycling', emoji: '🚲', bg: '#ffedd5' }
+        ]
+      },
       flowers: {
         label: 'මල් වර්ග (Flowers)',
         items: [
@@ -743,7 +788,7 @@
         hintBook: 'Click any Sinhala Grade or Subject chip to fill the input box and apply to all labels.',
         hintPencil: 'Pencil Name Labels: Click any strip to type name & short tag. Cut along border and wrap around pencils.',
         hintMini: '5cm × 1.5cm Boxes: Print at 100% scale for exact size.',
-        hintPic: 'School Pictures: Pick a category or upload your own photos. Click any image box to replace its photo.'
+        hintPic: 'School Pictures: Pick Kids Playing or search keywords, or upload your own photos. Click any image box to replace it.'
       },
       si: {
         name: 'නම:',
@@ -758,7 +803,7 @@
         hintBook: 'ශ්‍රේණි හෝ විෂය chip එකක් click කර සියලුම labels update කරන්න.',
         hintPencil: 'පැන්සල් ලේබල්: නම සහ කෙටි විස්තරය ටයිප් කර මුද්‍රණය කරන්න.',
         hintMini: '5cm × 1.5cm කොටු: නිවැරදි ප්‍රමාණයට Print Scale 100% තබා මුද්‍රණය කරන්න.',
-        hintPic: 'පාසල් පින්තූර: කාණ්ඩයක් තෝරන්න හෝ පින්තූර upload කරන්න. පින්තූරය මාරු කිරීමට එය click කරන්න.'
+        hintPic: 'පාසල් පින්තූර: "ළමයි සෙල්ලම්" තෝරන්න, search කරන්න, නැත්නම් ඔබේ පින්තූර upload කරන්න.'
       }
     };
 
@@ -768,6 +813,85 @@
         <text x="50%" y="56%" font-size="112" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
       </svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function getAllPicEntries() {
+      const list = [];
+      Object.entries(PIC_CATEGORIES).forEach(([catKey, cat]) => {
+        cat.items.forEach(item => {
+          list.push({
+            catKey,
+            title: item.title,
+            sub: item.sub,
+            emoji: item.emoji,
+            bg: item.bg,
+            src: makeStarterDataUri(item.emoji, item.bg),
+            badge: catKey === 'kidsPlaying' ? 'KIDS PLAY' : catKey.toUpperCase()
+          });
+        });
+      });
+      return list;
+    }
+
+    function renderPicMatches() {
+      const q = (document.getElementById('picSearchInput').value || '').trim().toLowerCase();
+      const wrap = document.getElementById('picMatchChips');
+      wrap.querySelectorAll('.match-btn').forEach(el => el.remove());
+
+      if (!q) {
+        wrap.style.display = 'none';
+        return;
+      }
+
+      const terms = q.includes('kid') || q.includes('play') || q.includes('සෙල්ලම්') || q.includes('ළමයි')
+        ? [q, 'play', 'ball', 'swing', 'toys', 'kids', 'සෙල්ලම්']
+        : [q];
+
+      const matches = getAllPicEntries().filter(entry => {
+        const hay = `${entry.title} ${entry.sub} ${entry.catKey}`.toLowerCase();
+        return terms.some(t => hay.includes(t));
+      }).slice(0, 8);
+
+      wrap.style.display = matches.length ? 'flex' : 'none';
+      matches.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn match-btn';
+        btn.textContent = `${item.emoji} ${item.title}`;
+        btn.onclick = () => {
+          sheet.appendChild(createPicCard({
+            title: item.title,
+            sub: item.sub,
+            src: item.src,
+            badge: item.badge
+          }));
+          saveState();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function addMatchedPicToSheet() {
+      const q = (document.getElementById('picSearchInput').value || '').trim().toLowerCase();
+      const all = getAllPicEntries();
+      const matches = q
+        ? all.filter(entry => `${entry.title} ${entry.sub} ${entry.catKey}`.toLowerCase().includes(q))
+        : PIC_CATEGORIES.kidsPlaying.items.map(item => ({
+            title: item.title,
+            sub: item.sub,
+            src: makeStarterDataUri(item.emoji, item.bg),
+            badge: 'KIDS PLAY'
+          }));
+
+      const chosen = (matches.length ? matches : PIC_CATEGORIES.kidsPlaying.items.map(item => ({
+        title: item.title,
+        sub: item.sub,
+        src: makeStarterDataUri(item.emoji, item.bg),
+        badge: 'KIDS PLAY'
+      }))).slice(0, 6);
+
+      chosen.forEach(item => sheet.appendChild(createPicCard(item)));
+      saveState();
     }
 
     function buildChips() {
@@ -815,12 +939,12 @@
       document.querySelectorAll('#picCatChips .chip-btn').forEach(btn => {
         btn.classList.toggle('active-chip', btn.dataset.cat === catKey);
       });
-      const cat = PIC_CATEGORIES[catKey] || PIC_CATEGORIES.flowers;
+      const cat = PIC_CATEGORIES[catKey] || PIC_CATEGORIES.kidsPlaying;
       cachedState.picItems = cat.items.map(item => ({
         title: item.title,
         sub: item.sub,
         src: makeStarterDataUri(item.emoji, item.bg),
-        badge: catKey.toUpperCase()
+        badge: catKey === 'kidsPlaying' ? 'KIDS PLAY' : catKey.toUpperCase()
       }));
       renderCurrentMode();
       saveState();
@@ -1172,6 +1296,7 @@
         const imgEl = card.querySelector('img');
         if (imgEl && imgEl.src) {
           const img = new Image();
+          img.crossOrigin = 'anonymous';
           img.src = imgEl.src;
           await new Promise(res => {
             if (img.complete) res();
@@ -1179,10 +1304,14 @@
           });
           const boxPad = 16;
           const imgH = cardH - 96;
-          const scale = Math.min((cardW - boxPad * 2) / (img.width || 1), imgH / (img.height || 1));
-          const drawW = (img.width || 1) * scale;
-          const drawH = (img.height || 1) * scale;
-          ctx.drawImage(img, x + (cardW - drawW) / 2, y + boxPad + (imgH - drawH) / 2, drawW, drawH);
+          const w = img.naturalWidth || img.width || 200;
+          const h = img.naturalHeight || img.height || 160;
+          const scale = Math.min((cardW - boxPad * 2) / w, imgH / h);
+          const drawW = w * scale;
+          const drawH = h * scale;
+          try {
+            ctx.drawImage(img, x + (cardW - drawW) / 2, y + boxPad + (imgH - drawH) / 2, drawW, drawH);
+          } catch (e) {}
         }
 
         const title = card.querySelector('[data-field="title"]').textContent.trim();
@@ -1277,12 +1406,12 @@
         items.forEach(item => sheet.appendChild(createMiniBox(item)));
       } else if (currentMode === 'pic') {
         if (!cachedState.picItems.length) {
-          const cat = PIC_CATEGORIES[currentPicCat];
+          const cat = PIC_CATEGORIES[currentPicCat] || PIC_CATEGORIES.kidsPlaying;
           cachedState.picItems = cat.items.map(item => ({
             title: item.title,
             sub: item.sub,
             src: makeStarterDataUri(item.emoji, item.bg),
-            badge: currentPicCat.toUpperCase()
+            badge: currentPicCat === 'kidsPlaying' ? 'KIDS PLAY' : currentPicCat.toUpperCase()
           }));
         }
         cachedState.picItems.forEach(item => sheet.appendChild(createPicCard(item)));
