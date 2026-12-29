@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Labels & Pencil Labels</title>
+  <style>
+    :root {
+      --bg: #14171d;
+      --panel: #1f242d;
+      --panel-2: #161920;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #323946;
+      --paper: #ffffff;
+      --ink: #000000;
+      --sinhala-font: "Noto Sans Sinhala", "Iskoola Pota", "Nirmala UI", Arial, sans-serif;
+      --label-font-size: 16pt;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sinhala-font);
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 16px auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bars {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .chips-panel {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: bold;
+      margin-right: 4px;
+    }
+
+    .chip-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #2b3342;
+      border: 1px solid #445066;
+      color: #f9fafb;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover,
+    .chip-btn.active-chip {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: bold;
+    }
+
+    .field input,
+    .field select {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--sinhala-font);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      padding: 9px 13px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background: #374151;
+      font-family: var(--sinhala-font);
+    }
+
+    button:hover {
+      background: #4b5563;
+    }
+
+    button.primary {
+      background: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.success {
+      background: #047857;
+    }
+
+    button.success:hover {
+      background: #065f46;
+    }
+
+    button.danger {
+      background: #b91c1c;
+    }
+
+    button.danger:hover {
+      background: #991b1b;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 8mm;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5mm;
+      align-content: start;
+    }
+
+    .sheet.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .label-card {
+      border: 2px solid #000;
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-height: 56mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      background: #fff;
+      color: #000;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .label-title {
+      font-size: calc(var(--label-font-size) * 0.85);
+      font-weight: bold;
+      white-space: nowrap;
+      color: #000;
+    }
+
+    .editable-line {
+      flex: 1;
+      border-bottom: 1.5px solid #000;
+      min-height: 24px;
+      font-size: var(--label-font-size);
+      font-weight: bold;
+      color: #000;
+      padding: 0 4px 2px 4px;
+      outline: none;
+      word-break: break-word;
+    }
+
+    .editable-line:focus,
+    .pencil-text:focus,
+    .pencil-sub:focus,
+    .mini-box-text:focus,
+    .pic-title:focus,
+    .pic-sub:focus {
+      background: #fef9c3;
+    }
+
+    /* Pencil Wrap-Around Labels */
+    .sheet.pencil-mode {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3.5mm 5mm;
+    }
+
+    .pencil-strip {
+      border: 1.5px solid #000;
+      border-radius: 4px;
+      height: 18mm;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      color: #000;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .pencil-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .pencil-text {
+      font-size: var(--label-font-size);
+      font-weight: bold;
+      color: #000;
+      outline: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-bottom: 1px dashed #6b7280;
+      padding-bottom: 1px;
+    }
+
+    .pencil-sub {
+      font-size: calc(var(--label-font-size) * 0.72);
+      color: #111827;
+      outline: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pencil-cut {
+      font-size: 9px;
+      color: #4b5563;
+      border-left: 1px dashed #000;
+      padding-left: 6px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      user-select: none;
+    }
+
+    /* Exact 5cm x 1.5cm Label Boxes */
+    .sheet.mini-mode {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3mm;
+      align-content: flex-start;
+    }
+
+    .mini-box {
+      width: 5cm;
+      height: 1.5cm;
+      border: 1.5px solid #000;
+      border-radius: 2mm;
+      padding: 1mm 2mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #fff;
+      color: #000;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .mini-box-text {
+      width: 100%;
+      font-size: var(--label-font-size);
+      font-weight: bold;
+      line-height: 1.1;
+      color: #000;
+      outline: none;
+      word-break: break-word;
+    }
+
+    /* School Pictures A4 Sheet */
+    .sheet.pic-mode {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+    }
+
+    .sheet.pic-mode.pic-cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sheet.pic-mode.pic-cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .pic-card {
+      border: 1.8px solid #000;
+      border-radius: 6px;
+      padding: 6px;
+      background: #fff;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 54mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .pic-frame {
+      flex: 1;
+      min-height: 36mm;
+      border: 1px dashed #9ca3af;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f9fafb;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .pic-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .pic-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font-size: 9px;
+      font-weight: bold;
+      background: rgba(17, 24, 39, 0.85);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .pic-title {
+      font-size: var(--label-font-size);
+      font-weight: bold;
+      text-align: center;
+      color: #000;
+      outline: none;
+      border-bottom: 1px solid #000;
+      padding-bottom: 2px;
+    }
+
+    .pic-sub {
+      font-size: calc(var(--label-font-size) * 0.72);
+      text-align: center;
+      color: #374151;
+      outline: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 6mm;
+      }
+
+      body {
+        background: #fff;
+        padding: 0;
+        margin: 0;
+      }
+
+      .toolbar,
+      .pencil-cut,
+      .pic-badge {
+        display: none !important;
+      }
+
+      .sheet {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        gap: 4mm;
+      }
+
+      .sheet.pencil-mode {
+        gap: 3mm 4mm;
+      }
+
+      .sheet.mini-mode {
+        gap: 2.5mm;
+      }
+
+      .mini-box {
+        width: 5cm;
+        height: 1.5cm;
+      }
+
+      .pic-frame {
+        border-color: #d1d5db;
+        background: #fff;
+      }
+
+      .editable-line:focus,
+      .pencil-text:focus,
+      .pencil-sub:focus,
+      .mini-box-text:focus,
+      .pic-title:focus,
+      .pic-sub:focus {
+        background: transparent;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="top-bars">
+      <div class="pill-group">
+        <button type="button" class="pill active" id="modeBookBtn" onclick="setMode('book')">Book Labels</button>
+        <button type="button" class="pill" id="modePencilBtn" onclick="setMode('pencil')">Pencil Name Labels</button>
+        <button type="button" class="pill" id="modeMiniBtn" onclick="setMode('mini')">5cm × 1.5cm Box</button>
+        <button type="button" class="pill" id="modePicBtn" onclick="setMode('pic')">School Pictures</button>
+      </div>
+      <div class="pill-group">
+        <button type="button" class="pill active" id="langEnBtn" onclick="setLang('en')">English</button>
+        <button type="button" class="pill" id="langSiBtn" onclick="setLang('si')">සිංහල</button>
+      </div>
+    </div>
+
+    <div class="chips-panel" id="chipsPanel">
+      <div class="chip-row" id="gradeChips">
+        <span class="chip-label">Grades:</span>
+      </div>
+      <div class="chip-row" id="subjectChips">
+        <span class="chip-label">Subjects:</span>
+      </div>
+    </div>
+
+    <div class="chips-panel" id="picCategoryPanel" style="display:none;">
+      <div class="chip-row" id="picCatChips">
+        <span class="chip-label">Categories:</span>
+      </div>
+    </div>
+
+    <div class="toolbar-grid">
+      <div class="field">
+        <label for="bulkName" id="lblName">Name (Fill all)</label>
+        <input type="text" id="bulkName" placeholder="e.g. A.D. shanud ashara" />
+      </div>
+      <div class="field" id="fontSizeWrap">
+        <label for="fontSizeInput">Font Size (pt)</label>
+        <input type="number" id="fontSizeInput" value="16" min="9" max="28" onchange="applyFontSize()" />
+      </div>
+      <div class="field" id="gradeFieldWrap">
+        <label for="bulkGrade" id="lblGrade">Grade (Fill all)</label>
+        <input type="text" id="bulkGrade" placeholder="e.g. 6 ශ්‍රේණිය" />
+      </div>
+      <div class="field" id="subjectFieldWrap">
+        <label for="bulkSubject" id="lblSubject">Subject (Fill all)</label>
+        <input type="text" id="bulkSubject" placeholder="e.g. ගණිතය" />
+      </div>
+      <div class="field" id="schoolFieldWrap">
+        <label for="bulkSchool" id="lblSchool">School (Fill all)</label>
+        <input type="text" id="bulkSchool" placeholder="e.g. හෝමාගම මධ්‍ය විද්‍යාලය" />
+      </div>
+      <div class="field" id="colsFieldWrap">
+        <label for="layoutCols" id="lblCols">Columns per Sheet</label>
+        <select id="layoutCols" onchange="applyLayout()">
+          <option value="2" selected>2 Columns (A4)</option>
+          <option value="3">3 Columns (A4)</option>
+        </select>
+      </div>
+      <div class="field" id="picColsWrap" style="display:none;">
+        <label for="picCols">Picture Grid (A4)</label>
+        <select id="picCols" onchange="applyPicCols()">
+          <option value="2">2 × N (Large)</option>
+          <option value="3" selected>3 × N (Standard)</option>
+          <option value="4">4 × N (Flashcards)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row" id="bookButtons">
+      <button type="button" onclick="fillAll()">Fill All Labels</button>
+      <button type="button" onclick="clearInputs()">Clear Inputs</button>
+      <button type="button" onclick="setBookCount(6)">6 Labels</button>
+      <button type="button" onclick="setBookCount(8)">8 Labels</button>
+      <button type="button" onclick="setBookCount(12)">12 Labels</button>
+      <button type="button" onclick="addBookCard()">+ Add</button>
+      <button type="button" onclick="removeLast(sheet)">- Remove</button>
+      <button type="button" class="danger" onclick="clearBook()">Clear All</button>
+      <button type="button" class="primary" onclick="window.print()">Print Labels</button>
+    </div>
+
+    <div class="btn-row" id="pencilButtons" style="display:none;">
+      <button type="button" onclick="fillAllPencil()">Fill All Pencils</button>
+      <button type="button" onclick="clearInputs()">Clear Inputs</button>
+      <button type="button" onclick="setPencilCount(12)">12 Strips</button>
+      <button type="button" onclick="setPencilCount(18)">18 Strips</button>
+      <button type="button" onclick="setPencilCount(24)">24 Strips</button>
+      <button type="button" onclick="addPencilStrip()">+ Add Strip</button>
+      <button type="button" onclick="removeLast(sheet)">- Remove</button>
+      <button type="button" class="danger" onclick="clearPencil()">Clear All</button>
+      <button type="button" class="primary" onclick="window.print()">Print Pencils</button>
+    </div>
+
+    <div class="btn-row" id="miniButtons" style="display:none;">
+      <button type="button" onclick="fillAllMini()">Fill All 5×1.5cm</button>
+      <button type="button" onclick="clearInputs()">Clear Inputs</button>
+      <button type="button" onclick="setMiniCount(12)">12 Boxes</button>
+      <button type="button" onclick="setMiniCount(24)">24 Boxes</button>
+      <button type="button" onclick="setMiniCount(36)">36 Boxes</button>
+      <button type="button" onclick="addMiniBox()">+ Add Box</button>
+      <button type="button" onclick="removeLast(sheet)">- Remove</button>
+      <button type="button" class="danger" onclick="clearMini()">Clear All</button>
+      <button type="button" class="primary" onclick="window.print()">Print 5×1.5cm</button>
+    </div>
+
+    <div class="btn-row" id="picButtons" style="display:none;">
+      <input type="file" id="picUploadInput" accept="image/*" multiple style="display:none;" onchange="handlePicUpload(event)" />
+      <button type="button" class="success" onclick="document.getElementById('picUploadInput').click()">+ Upload Photos</button>
+      <button type="button" onclick="addPicCard()">+ Blank Card</button>
+      <button type="button" onclick="removeLast(sheet)">- Remove</button>
+      <button type="button" class="danger" onclick="clearPicCards()">Clear Sheet</button>
+      <button type="button" onclick="downloadSheetPng('school-pictures-a4.png')">Download PNG</button>
+      <button type="button" class="primary" onclick="window.print()">Print Pictures</button>
+    </div>
+
+    <div class="hint" id="modeHint">
+      Click any Sinhala Grade or Subject chip to fill the input box and apply to all labels.
+    </div>
+  </div>
+
+  <div class="sheet" id="labelSheet"></div>
+
+  <script>
+    const STORAGE_KEY = 'krish_mart_book_pencil_chips_v7_pics';
+    const sheet = document.getElementById('labelSheet');
+    let currentMode = 'book';
+    let currentLang = 'en';
+    let currentFontSize = 16;
+    let currentPicCat = 'flowers';
+    let replacePicIndex = null;
+
+    let cachedState = {
+      mode: 'book',
+      lang: 'en',
+      cols: '2',
+      picCols: '3',
+      fontSize: 16,
+      bookItems: [],
+      pencilItems: [],
+      miniItems: [],
+      picItems: []
+    };
+
+    const GRADE_CHIPS = [
+      '1 ශ්‍රේණිය', '2 ශ්‍රේණිය', '3 ශ්‍රේණිය', '4 ශ්‍රේණිය',
+      '5 ශ්‍රේණිය', '6 ශ්‍රේණිය', '7 ශ්‍රේණිය', '8 ශ්‍රේණිය',
+      '9 ශ්‍රේණිය', '10 ශ්‍රේණිය', '11 ශ්‍රේණිය', '12 ශ්‍රේණිය', '13 ශ්‍රේණිය'
+    ];
+
+    const SUBJECT_CHIPS = [
+      'ගණිතය', 'විද්‍යාව', 'සිංහල', 'ඉංග්‍රීසි',
+      'ඉතිහාසය', 'භූගෝලය', 'බුද්ධ ධර්මය', 'චිත්‍ර', 'සෞඛ්‍ය'
+    ];
+
+    const PIC_CATEGORIES = {
+      flowers: {
+        label: 'මල් වර්ග (Flowers)',
+        items: [
+          { title: 'නෙළුම් මල', sub: 'Lotus', emoji: '🪷', bg: '#fce7f3' },
+          { title: 'රෝස මල', sub: 'Rose', emoji: '🌹', bg: '#fee2e2' },
+          { title: 'සූරියකාන්ත', sub: 'Sunflower', emoji: '🌻', bg: '#fef3c7' },
+          { title: 'වද මල', sub: 'Hibiscus', emoji: '🌺', bg: '#ffe4e6' },
+          { title: 'සමන්පිච්ච', sub: 'Jasmine', emoji: '🌼', bg: '#f3f4f6' },
+          { title: 'ඕකිඩ්', sub: 'Orchid', emoji: '🪻', bg: '#ede9fe' }
+        ]
+      },
+      fruits: {
+        label: 'පළතුරු (Fruits)',
+        items: [
+          { title: 'අඹ', sub: 'Mango', emoji: '🥭', bg: '#ffedd5' },
+          { title: 'කෙසෙල්', sub: 'Banana', emoji: '🍌', bg: '#fef9c3' },
+          { title: 'අන්නාසි', sub: 'Pineapple', emoji: '🍍', bg: '#fef3c7' },
+          { title: 'පැපොල්', sub: 'Papaya', emoji: '🧡', bg: '#ffedd5' },
+          { title: 'කොමඩු', sub: 'Watermelon', emoji: '🍉', bg: '#dcfce7' },
+          { title: 'ඇපල්', sub: 'Apple', emoji: '🍎', bg: '#fee2e2' }
+        ]
+      },
+      trees: {
+        label: 'ගස් / ශාක (Trees)',
+        items: [
+          { title: 'පොල් ගස', sub: 'Coconut Tree', emoji: '🌴', bg: '#dcfce7' },
+          { title: 'බෝ ගස', sub: 'Bo Tree', emoji: '🌳', bg: '#d1fae5' },
+          { title: 'කොහොඹ', sub: 'Neem Tree', emoji: '🌿', bg: '#ecfccb' },
+          { title: 'කුරුඳු', sub: 'Cinnamon', emoji: '🍃', bg: '#d1fae5' },
+          { title: 'රබර්', sub: 'Rubber Tree', emoji: '🌲', bg: '#dcfce7' },
+          { title: 'කෝමාරිකා', sub: 'Aloe Vera', emoji: '🪴', bg: '#e0f2fe' }
+        ]
+      },
+      vegetables: {
+        label: 'එළවළු (Vegetables)',
+        items: [
+          { title: 'කැරට්', sub: 'Carrot', emoji: '🥕', bg: '#ffedd5' },
+          { title: 'තක්කාලි', sub: 'Tomato', emoji: '🍅', bg: '#fee2e2' },
+          { title: 'වට්ටක්කා', sub: 'Pumpkin', emoji: '🎃', bg: '#fef3c7' },
+          { title: 'බණ්ඩක්කා', sub: 'Okra', emoji: '🫛', bg: '#dcfce7' },
+          { title: 'මිරිස්', sub: 'Chili', emoji: '🌶️', bg: '#fee2e2' },
+          { title: 'ගෝවා', sub: 'Cabbage', emoji: '🥬', bg: '#ecfccb' }
+        ]
+      },
+      animals: {
+        label: 'සතුන් (Animals)',
+        items: [
+          { title: 'අලියා', sub: 'Elephant', emoji: '🐘', bg: '#e5e7eb' },
+          { title: 'සිංහයා', sub: 'Lion', emoji: '🦁', bg: '#fef3c7' },
+          { title: 'මොනරා', sub: 'Peacock', emoji: '🦚', bg: '#cffafe' },
+          { title: 'ලේනා', sub: 'Squirrel', emoji: '🐿️', bg: '#ffedd5' },
+          { title: 'කුකුළා', sub: 'Rooster', emoji: '🐓', bg: '#fee2e2' },
+          { title: 'මාළුවා', sub: 'Fish', emoji: '🐟', bg: '#dbeafe' }
+        ]
+      },
+      vehicles: {
+        label: 'වාහන (Vehicles)',
+        items: [
+          { title: 'බස් රථය', sub: 'Bus', emoji: '🚌', bg: '#fef3c7' },
+          { title: 'දුම්රිය', sub: 'Train', emoji: '🚆', bg: '#e0e7ff' },
+          { title: 'ගුවන් යානය', sub: 'Aeroplane', emoji: '✈️', bg: '#e0f2fe' },
+          { title: 'නැව', sub: 'Ship', emoji: '🚢', bg: '#cffafe' },
+          { title: 'බයිසිකලය', sub: 'Bicycle', emoji: '🚲', bg: '#dcfce7' },
+          { title: 'ත්‍රිරෝද රථය', sub: 'Tuk-Tuk', emoji: '🛺', bg: '#fef9c3' }
+        ]
+      }
+    };
+
+    const UI_TEXT = {
+      en: {
+        name: 'Name:',
+        grade: 'Grade:',
+        subject: 'Subject:',
+        school: 'School:',
+        lblName: 'Name (Fill all)',
+        lblGrade: 'Grade (Fill all)',
+        lblSubject: 'Subject (Fill all)',
+        lblSchool: 'School (Fill all)',
+        lblCols: 'Columns per Sheet',
+        hintBook: 'Click any Sinhala Grade or Subject chip to fill the input box and apply to all labels.',
+        hintPencil: 'Pencil Name Labels: Click any strip to type name & short tag. Cut along border and wrap around pencils.',
+        hintMini: '5cm × 1.5cm Boxes: Print at 100% scale for exact size.',
+        hintPic: 'School Pictures: Pick a category or upload your own photos. Click any image box to replace its photo.'
+      },
+      si: {
+        name: 'නම:',
+        grade: 'ශ්‍රේණිය:',
+        subject: 'විෂය:',
+        school: 'පාසල:',
+        lblName: 'නම (සියල්ලට)',
+        lblGrade: 'ශ්‍රේණිය (සියල්ලට)',
+        lblSubject: 'විෂය (සියල්ලට)',
+        lblSchool: 'පාසල (සියල්ලට)',
+        lblCols: 'තීරු ගණන',
+        hintBook: 'ශ්‍රේණි හෝ විෂය chip එකක් click කර සියලුම labels update කරන්න.',
+        hintPencil: 'පැන්සල් ලේබල්: නම සහ කෙටි විස්තරය ටයිප් කර මුද්‍රණය කරන්න.',
+        hintMini: '5cm × 1.5cm කොටු: නිවැරදි ප්‍රමාණයට Print Scale 100% තබා මුද්‍රණය කරන්න.',
+        hintPic: 'පාසල් පින්තූර: කාණ්ඩයක් තෝරන්න හෝ පින්තූර upload කරන්න. පින්තූරය මාරු කිරීමට එය click කරන්න.'
+      }
+    };
+
+    function makeStarterDataUri(emoji, bg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
+        <rect width="320" height="220" rx="16" fill="${bg}" />
+        <text x="50%" y="56%" font-size="112" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function buildChips() {
+      const gradeWrap = document.getElementById('gradeChips');
+      const subjectWrap = document.getElementById('subjectChips');
+      const picCatWrap = document.getElementById('picCatChips');
+
+      GRADE_CHIPS.forEach(val => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = val;
+        btn.onclick = () => {
+          document.getElementById('bulkGrade').value = val;
+          fillField('grade', val);
+        };
+        gradeWrap.appendChild(btn);
+      });
+
+      SUBJECT_CHIPS.forEach(val => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = val;
+        btn.onclick = () => {
+          document.getElementById('bulkSubject').value = val;
+          fillField('subject', val);
+        };
+        subjectWrap.appendChild(btn);
+      });
+
+      Object.entries(PIC_CATEGORIES).forEach(([key, cat]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn' + (key === currentPicCat ? ' active-chip' : '');
+        btn.dataset.cat = key;
+        btn.textContent = cat.label;
+        btn.onclick = () => loadPicCategory(key);
+        picCatWrap.appendChild(btn);
+      });
+    }
+
+    function loadPicCategory(catKey) {
+      currentPicCat = catKey;
+      document.querySelectorAll('#picCatChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('active-chip', btn.dataset.cat === catKey);
+      });
+      const cat = PIC_CATEGORIES[catKey] || PIC_CATEGORIES.flowers;
+      cachedState.picItems = cat.items.map(item => ({
+        title: item.title,
+        sub: item.sub,
+        src: makeStarterDataUri(item.emoji, item.bg),
+        badge: catKey.toUpperCase()
+      }));
+      renderCurrentMode();
+      saveState();
+    }
+
+    function applyFontSize() {
+      const val = parseInt(document.getElementById('fontSizeInput').value, 10);
+      currentFontSize = Number.isFinite(val) ? Math.min(28, Math.max(9, val)) : 16;
+      document.documentElement.style.setProperty('--label-font-size', currentFontSize + 'pt');
+      saveState();
+    }
+
+    function fillField(field, value) {
+      if (currentMode !== 'book') return;
+      sheet.querySelectorAll(`.label-card [data-field="${field}"]`).forEach(el => {
+        el.textContent = value;
+      });
+      saveState();
+    }
+
+    function clearInputs() {
+      ['bulkName', 'bulkGrade', 'bulkSubject', 'bulkSchool'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = UI_TEXT[lang];
+      document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+      document.getElementById('langSiBtn').classList.toggle('active', lang === 'si');
+
+      document.getElementById('lblName').textContent = t.lblName;
+      document.getElementById('lblGrade').textContent = t.lblGrade;
+      document.getElementById('lblSubject').textContent = t.lblSubject;
+      document.getElementById('lblSchool').textContent = t.lblSchool;
+      document.getElementById('lblCols').textContent = t.lblCols;
+
+      if (currentMode === 'pencil') document.getElementById('modeHint').textContent = t.hintPencil;
+      else if (currentMode === 'mini') document.getElementById('modeHint').textContent = t.hintMini;
+      else if (currentMode === 'pic') document.getElementById('modeHint').textContent = t.hintPic;
+      else document.getElementById('modeHint').textContent = t.hintBook;
+
+      sheet.querySelectorAll('.label-card').forEach(card => {
+        card.querySelector('[data-label="name"]').textContent = t.name;
+        card.querySelector('[data-label="grade"]').textContent = t.grade;
+        card.querySelector('[data-label="subject"]').textContent = t.subject;
+        card.querySelector('[data-label="school"]').textContent = t.school;
+      });
+
+      saveState();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isBook = mode === 'book';
+      const isPencil = mode === 'pencil';
+      const isMini = mode === 'mini';
+      const isPic = mode === 'pic';
+
+      document.getElementById('modeBookBtn').classList.toggle('active', isBook);
+      document.getElementById('modePencilBtn').classList.toggle('active', isPencil);
+      document.getElementById('modeMiniBtn').classList.toggle('active', isMini);
+      document.getElementById('modePicBtn').classList.toggle('active', isPic);
+
+      document.getElementById('chipsPanel').style.display = isBook ? '' : 'none';
+      document.getElementById('picCategoryPanel').style.display = isPic ? '' : 'none';
+
+      document.getElementById('gradeFieldWrap').style.display = isBook ? '' : 'none';
+      document.getElementById('subjectFieldWrap').style.display = isBook ? '' : 'none';
+      document.getElementById('schoolFieldWrap').style.display = isBook ? '' : 'none';
+      document.getElementById('colsFieldWrap').style.display = isBook ? '' : 'none';
+      document.getElementById('picColsWrap').style.display = isPic ? '' : 'none';
+
+      document.getElementById('bookButtons').style.display = isBook ? 'flex' : 'none';
+      document.getElementById('pencilButtons').style.display = isPencil ? 'flex' : 'none';
+      document.getElementById('miniButtons').style.display = isMini ? 'flex' : 'none';
+      document.getElementById('picButtons').style.display = isPic ? 'flex' : 'none';
+
+      sheet.classList.toggle('pencil-mode', isPencil);
+      sheet.classList.toggle('mini-mode', isMini);
+      sheet.classList.toggle('pic-mode', isPic);
+
+      sheet.classList.remove('cols-3', 'pic-cols-2', 'pic-cols-4');
+      if (isBook) applyLayout();
+      if (isPic) applyPicCols();
+
+      renderCurrentMode();
+      setLang(currentLang);
+      saveState();
+    }
+
+    function applyPicCols() {
+      const cols = document.getElementById('picCols').value;
+      sheet.classList.remove('pic-cols-2', 'pic-cols-4');
+      if (cols === '2') sheet.classList.add('pic-cols-2');
+      if (cols === '4') sheet.classList.add('pic-cols-4');
+      saveState();
+    }
+
+    function createBookCard(item = {}) {
+      const t = UI_TEXT[currentLang];
+      const card = document.createElement('div');
+      card.className = 'label-card';
+      card.innerHTML = `
+        <div class="label-row">
+          <span class="label-title" data-label="name">${t.name}</span>
+          <div class="editable-line" contenteditable="true" data-field="name"></div>
+        </div>
+        <div class="label-row">
+          <span class="label-title" data-label="grade">${t.grade}</span>
+          <div class="editable-line" contenteditable="true" data-field="grade"></div>
+        </div>
+        <div class="label-row">
+          <span class="label-title" data-label="subject">${t.subject}</span>
+          <div class="editable-line" contenteditable="true" data-field="subject"></div>
+        </div>
+        <div class="label-row">
+          <span class="label-title" data-label="school">${t.school}</span>
+          <div class="editable-line" contenteditable="true" data-field="school"></div>
+        </div>
+      `;
+      card.querySelector('[data-field="name"]').textContent = item.name || '';
+      card.querySelector('[data-field="grade"]').textContent = item.grade || '';
+      card.querySelector('[data-field="subject"]').textContent = item.subject || '';
+      card.querySelector('[data-field="school"]').textContent = item.school || '';
+      card.addEventListener('input', saveState);
+      return card;
+    }
+
+    function createPencilStrip(item = {}) {
+      const strip = document.createElement('div');
+      strip.className = 'pencil-strip';
+      strip.innerHTML = `
+        <div class="pencil-main">
+          <div class="pencil-text" contenteditable="true" data-field="name"></div>
+          <div class="pencil-sub" contenteditable="true" data-field="sub"></div>
+        </div>
+        <div class="pencil-cut">WRAP</div>
+      `;
+      strip.querySelector('[data-field="name"]').textContent = item.name || '';
+      strip.querySelector('[data-field="sub"]').textContent = item.sub || '';
+      strip.addEventListener('input', saveState);
+      return strip;
+    }
+
+    function createMiniBox(item = {}) {
+      const box = document.createElement('div');
+      box.className = 'mini-box';
+      box.innerHTML = `<div class="mini-box-text" contenteditable="true" data-field="name"></div>`;
+      box.querySelector('[data-field="name"]').textContent = item.name || '';
+      box.addEventListener('input', saveState);
+      return box;
+    }
+
+    function createPicCard(item = {}) {
+      const card = document.createElement('div');
+      card.className = 'pic-card';
+      const src = item.src || makeStarterDataUri('🖼️', '#f3f4f6');
+      const badge = item.badge || 'PHOTO';
+
+      card.innerHTML = `
+        <div class="pic-frame" title="Click to upload/replace photo">
+          <span class="pic-badge">${badge}</span>
+          <img alt="${item.title || 'School picture'}" />
+        </div>
+        <div class="pic-title" contenteditable="true" data-field="title"></div>
+        <div class="pic-sub" contenteditable="true" data-field="sub"></div>
+      `;
+
+      const img = card.querySelector('img');
+      img.src = src;
+      card.querySelector('[data-field="title"]').textContent = item.title || '';
+      card.querySelector('[data-field="sub"]').textContent = item.sub || '';
+
+      card.querySelector('.pic-frame').addEventListener('click', () => {
+        const cards = Array.from(sheet.querySelectorAll('.pic-card'));
+        replacePicIndex = cards.indexOf(card);
+        const input = document.getElementById('picUploadInput');
+        input.multiple = replacePicIndex === -1;
+        input.click();
+      });
+
+      card.addEventListener('input', saveState);
+      return card;
+    }
+
+    function handlePicUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const readers = files.map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+          resolve({ src: reader.result, title: cleanName, sub: '', badge: 'CUSTOM' });
+        };
+        reader.readAsDataURL(file);
+      }));
+
+      Promise.all(readers).then(uploaded => {
+        const cards = Array.from(sheet.querySelectorAll('.pic-card'));
+        if (replacePicIndex !== null && replacePicIndex >= 0 && cards[replacePicIndex]) {
+          const targetCard = cards[replacePicIndex];
+          targetCard.querySelector('img').src = uploaded[0].src;
+          targetCard.querySelector('.pic-badge').textContent = 'CUSTOM';
+          if (!targetCard.querySelector('[data-field="title"]').textContent.trim()) {
+            targetCard.querySelector('[data-field="title"]').textContent = uploaded[0].title;
+          }
+        } else {
+          uploaded.forEach(item => sheet.appendChild(createPicCard(item)));
+        }
+        replacePicIndex = null;
+        event.target.value = '';
+        saveState();
+      });
+    }
+
+    function applyLayout() {
+      const cols = document.getElementById('layoutCols').value;
+      sheet.classList.toggle('cols-3', cols === '3');
+      saveState();
+    }
+
+    function fillAll() {
+      const name = document.getElementById('bulkName').value;
+      const grade = document.getElementById('bulkGrade').value;
+      const subject = document.getElementById('bulkSubject').value;
+      const school = document.getElementById('bulkSchool').value;
+
+      sheet.querySelectorAll('.label-card').forEach(card => {
+        if (name !== '') card.querySelector('[data-field="name"]').textContent = name;
+        if (grade !== '') card.querySelector('[data-field="grade"]').textContent = grade;
+        if (subject !== '') card.querySelector('[data-field="subject"]').textContent = subject;
+        if (school !== '') card.querySelector('[data-field="school"]').textContent = school;
+      });
+      saveState();
+    }
+
+    function fillAllPencil() {
+      const name = document.getElementById('bulkName').value;
+      sheet.querySelectorAll('.pencil-strip').forEach(strip => {
+        if (name !== '') strip.querySelector('[data-field="name"]').textContent = name;
+      });
+      saveState();
+    }
+
+    function fillAllMini() {
+      const name = document.getElementById('bulkName').value;
+      sheet.querySelectorAll('.mini-box').forEach(box => {
+        if (name !== '') box.querySelector('[data-field="name"]').textContent = name;
+      });
+      saveState();
+    }
+
+    function setBookCount(count) {
+      const current = sheet.querySelectorAll('.label-card').length;
+      if (current < count) {
+        for (let i = current; i < count; i++) sheet.appendChild(createBookCard());
+      } else if (current > count) {
+        for (let i = current; i > count; i--) sheet.lastElementChild.remove();
+      }
+      saveState();
+    }
+
+    function setPencilCount(count) {
+      const current = sheet.querySelectorAll('.pencil-strip').length;
+      if (current < count) {
+        for (let i = current; i < count; i++) sheet.appendChild(createPencilStrip());
+      } else if (current > count) {
+        for (let i = current; i > count; i--) sheet.lastElementChild.remove();
+      }
+      saveState();
+    }
+
+    function setMiniCount(count) {
+      const current = sheet.querySelectorAll('.mini-box').length;
+      if (current < count) {
+        for (let i = current; i < count; i++) sheet.appendChild(createMiniBox());
+      } else if (current > count) {
+        for (let i = current; i > count; i--) sheet.lastElementChild.remove();
+      }
+      saveState();
+    }
+
+    function addBookCard() { sheet.appendChild(createBookCard()); saveState(); }
+    function addPencilStrip() { sheet.appendChild(createPencilStrip()); saveState(); }
+    function addMiniBox() { sheet.appendChild(createMiniBox()); saveState(); }
+    function addPicCard() { sheet.appendChild(createPicCard()); saveState(); }
+
+    function removeLast(container) {
+      if (container.children.length > 1) {
+        container.lastElementChild.remove();
+        saveState();
+      }
+    }
+
+    function clearBook() {
+      sheet.querySelectorAll('.editable-line').forEach(el => { el.textContent = ''; });
+      saveState();
+    }
+
+    function clearPencil() {
+      sheet.querySelectorAll('.pencil-text').forEach(el => { el.textContent = ''; });
+      saveState();
+    }
+
+    function clearMini() {
+      sheet.querySelectorAll('.mini-box-text').forEach(el => { el.textContent = ''; });
+      saveState();
+    }
+
+    function clearPicCards() {
+      sheet.innerHTML = '';
+      sheet.appendChild(createPicCard());
+      saveState();
+    }
+
+    async function downloadSheetPng(filename = 'school-sheet.png') {
+      const cards = Array.from(sheet.querySelectorAll('.pic-card'));
+      if (!cards.length) return;
+
+      const cols = parseInt(document.getElementById('picCols').value, 10) || 3;
+      const rows = Math.ceil(cards.length / cols);
+      const cardW = 360;
+      const cardH = 340;
+      const gap = 20;
+      const pad = 28;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = pad * 2 + cols * cardW + (cols - 1) * gap;
+      canvas.height = pad * 2 + rows * cardH + (rows - 1) * gap;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = pad + col * (cardW + gap);
+        const y = pad + row * (cardH + gap);
+
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, y, cardW, cardH);
+
+        const imgEl = card.querySelector('img');
+        if (imgEl && imgEl.src) {
+          const img = new Image();
+          img.src = imgEl.src;
+          await new Promise(res => {
+            if (img.complete) res();
+            else { img.onload = res; img.onerror = res; }
+          });
+          const boxPad = 16;
+          const imgH = cardH - 96;
+          const scale = Math.min((cardW - boxPad * 2) / (img.width || 1), imgH / (img.height || 1));
+          const drawW = (img.width || 1) * scale;
+          const drawH = (img.height || 1) * scale;
+          ctx.drawImage(img, x + (cardW - drawW) / 2, y + boxPad + (imgH - drawH) / 2, drawW, drawH);
+        }
+
+        const title = card.querySelector('[data-field="title"]').textContent.trim();
+        const sub = card.querySelector('[data-field="sub"]').textContent.trim();
+
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 26px "Noto Sans Sinhala", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, x + cardW / 2, y + cardH - 46, cardW - 24);
+
+        ctx.fillStyle = '#374151';
+        ctx.font = '18px "Noto Sans Sinhala", Arial, sans-serif';
+        ctx.fillText(sub, x + cardW / 2, y + cardH - 18, cardW - 24);
+      }
+
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function saveState() {
+      const state = getState();
+      cachedState = state;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getState() {
+      const state = {
+        mode: currentMode,
+        lang: currentLang,
+        cols: document.getElementById('layoutCols').value,
+        picCols: document.getElementById('picCols').value,
+        fontSize: currentFontSize,
+        bookItems: cachedState.bookItems || [],
+        pencilItems: cachedState.pencilItems || [],
+        miniItems: cachedState.miniItems || [],
+        picItems: cachedState.picItems || []
+      };
+
+      if (currentMode === 'book') {
+        const cards = Array.from(sheet.querySelectorAll('.label-card'));
+        if (cards.length > 0) {
+          state.bookItems = cards.map(card => ({
+            name: card.querySelector('[data-field="name"]').textContent,
+            grade: card.querySelector('[data-field="grade"]').textContent,
+            subject: card.querySelector('[data-field="subject"]').textContent,
+            school: card.querySelector('[data-field="school"]').textContent
+          }));
+        }
+      } else if (currentMode === 'pencil') {
+        const strips = Array.from(sheet.querySelectorAll('.pencil-strip'));
+        if (strips.length > 0) {
+          state.pencilItems = strips.map(strip => ({
+            name: strip.querySelector('[data-field="name"]').textContent,
+            sub: strip.querySelector('[data-field="sub"]').textContent
+          }));
+        }
+      } else if (currentMode === 'mini') {
+        const boxes = Array.from(sheet.querySelectorAll('.mini-box'));
+        if (boxes.length > 0) {
+          state.miniItems = boxes.map(box => ({
+            name: box.querySelector('[data-field="name"]').textContent
+          }));
+        }
+      } else if (currentMode === 'pic') {
+        const cards = Array.from(sheet.querySelectorAll('.pic-card'));
+        if (cards.length > 0) {
+          state.picItems = cards.map(card => ({
+            title: card.querySelector('[data-field="title"]').textContent,
+            sub: card.querySelector('[data-field="sub"]').textContent,
+            src: card.querySelector('img').src,
+            badge: card.querySelector('.pic-badge').textContent
+          }));
+        }
+      }
+      return state;
+    }
+
+    function renderCurrentMode() {
+      sheet.innerHTML = '';
+      if (currentMode === 'book') {
+        const items = cachedState.bookItems.length ? cachedState.bookItems : Array.from({ length: 8 }, () => ({}));
+        items.forEach(item => sheet.appendChild(createBookCard(item)));
+      } else if (currentMode === 'pencil') {
+        const items = cachedState.pencilItems.length ? cachedState.pencilItems : Array.from({ length: 18 }, () => ({}));
+        items.forEach(item => sheet.appendChild(createPencilStrip(item)));
+      } else if (currentMode === 'mini') {
+        const items = cachedState.miniItems.length ? cachedState.miniItems : Array.from({ length: 24 }, () => ({}));
+        items.forEach(item => sheet.appendChild(createMiniBox(item)));
+      } else if (currentMode === 'pic') {
+        if (!cachedState.picItems.length) {
+          const cat = PIC_CATEGORIES[currentPicCat];
+          cachedState.picItems = cat.items.map(item => ({
+            title: item.title,
+            sub: item.sub,
+            src: makeStarterDataUri(item.emoji, item.bg),
+            badge: currentPicCat.toUpperCase()
+          }));
+        }
+        cachedState.picItems.forEach(item => sheet.appendChild(createPicCard(item)));
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && typeof raw === 'object') {
+          cachedState = {
+            mode: raw.mode || 'book',
+            lang: raw.lang || 'en',
+            cols: raw.cols || '2',
+            picCols: raw.picCols || '3',
+            fontSize: raw.fontSize || 16,
+            bookItems: Array.isArray(raw.bookItems) ? raw.bookItems : [],
+            pencilItems: Array.isArray(raw.pencilItems) ? raw.pencilItems : [],
+            miniItems: Array.isArray(raw.miniItems) ? raw.miniItems : [],
+            picItems: Array.isArray(raw.picItems) ? raw.picItems : []
+          };
+        }
+      } catch (e) {}
+
+      currentLang = cachedState.lang || 'en';
+      currentFontSize = cachedState.fontSize || 16;
+      document.getElementById('fontSizeInput').value = currentFontSize;
+      document.documentElement.style.setProperty('--label-font-size', currentFontSize + 'pt');
+      document.getElementById('layoutCols').value = cachedState.cols || '2';
+      document.getElementById('picCols').value = cachedState.picCols || '3';
+      setMode(cachedState.mode || 'book');
+    }
+
+    buildChips();
+    loadState();
+  </script>
+</body>
+</html>
